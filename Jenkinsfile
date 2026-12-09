@@ -3,7 +3,13 @@
 pipeline {
   agent any
   options { timeout(time: 30, unit: 'MINUTES') }
-  environment { CI = '1' }
+  environment {
+    CI = '1'
+    // El .env no está en git: sin estas variables Supabase no inicia y la app queda en blanco.
+    // Son valores de relleno, NO credenciales reales.
+    VITE_SUPABASE_URL = 'https://placeholder.supabase.co'
+    VITE_SUPABASE_ANON_KEY = 'placeholder-anon-key'
+  }
 
   stages {
     stage('Instalar') {
