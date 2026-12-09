@@ -5,6 +5,8 @@ import base from './playwright.config';
 const SCENARIOS = './e2e/serenity/scenarios';
 const REPORT_DIR = 'target/site/serenity';
 const PROJECTS = ['chromium', 'mobile-android'];
+// Si TARGET_URL existe (ej. https://lugabiz.vercel.app) se prueba el sitio desplegado, sin levantar servidor local.
+const TARGET_URL = process.env.VITE_TARGET_URL?.trim();
 
 export default defineConfig<SerenityOptions>({
   ...base,
@@ -23,8 +25,10 @@ export default defineConfig<SerenityOptions>({
       },
     ],
   ],
+  webServer: TARGET_URL ? undefined : base.webServer,
   use: {
     ...base.use,
+    baseURL: TARGET_URL || base.use?.baseURL,
     defaultActorName: 'Ana',
     crew: [['@serenity-js/web:Photographer', { strategy: 'TakePhotosOfFailures' }]],
   },
