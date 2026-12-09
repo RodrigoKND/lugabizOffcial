@@ -14,7 +14,10 @@ pipeline {
       }
     }
     stage('Unit tests') {
-      steps { bat 'pnpm test:report' }
+      // Si fallan, el build queda INESTABLE pero los escenarios Serenity igual corren.
+      steps {
+        catchError(buildResult: 'UNSTABLE', stageResult: 'UNSTABLE') { bat 'pnpm test:report' }
+      }
     }
     stage('Escenarios y caja negra (Serenity)') {
       steps { bat 'pnpm test:scenarios' }
