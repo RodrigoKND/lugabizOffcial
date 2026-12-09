@@ -53,3 +53,6 @@ e2e/.results
 e2e/.report
 test-results
 playwright-report
+
+# Serenity/JS + reportes de unit tests
+target

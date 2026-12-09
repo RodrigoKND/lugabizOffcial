@@ -1,0 +1,37 @@
+// Pipeline de pruebas de Lugabiz (agente Windows).
+// Requiere en el agente: Node, pnpm, Java 11+ y los plugins "HTML Publisher" y "JUnit".
+pipeline {
+  agent any
+  options { timeout(time: 30, unit: 'MINUTES') }
+  environment { CI = '1' }
+
+  stages {
+    stage('Instalar') {
+      steps {
+        bat 'node -v && pnpm -v && java -version'
+        bat 'pnpm install --frozen-lockfile'
+        bat 'pnpm exec playwright install chromium'
+      }
+    }
+    stage('Unit tests') {
+      steps { bat 'pnpm test:report' }
+    }
+    stage('Escenarios y caja negra (Serenity)') {
+      steps { bat 'pnpm test:scenarios' }
+    }
+  }
+
+  post {
+    always {
+      junit allowEmptyResults: true, testResults: 'target/site/unit/junit.xml'
+      publishHTML(target: [
+        reportDir: 'target/site/serenity',
+        reportFiles: 'index.html',
+        reportName: 'Serenity',
+        keepAll: true,
+        allowMissing: true,
+        alwaysLinkToLastBuild: true
+      ])
+    }
+  }
+}
